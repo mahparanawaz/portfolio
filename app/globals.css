@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Palette — every value is justified in the design plan.
+  Dark substrate = "what's underneath the polished UI"; the single warm accent
+  (signal) carries all the boldness; synth is scoped to pseudonymized output.
+*/
+:root {
+  --carbon: #0b0c0e; /* base substrate */
+  --slate: #15171b; /* raised surfaces */
+  --slate-2: #1c1f25; /* hover / nested surfaces */
+  --bone: #e8e6e1; /* primary text (warm-neutral, not cream) */
+  --graphite: #8a909b; /* secondary text + regex layer */
+  --graphite-dim: #6b7079; /* borders / tertiary */
+  --signal: #f2b441; /* THE accent: CTA, focus, NER layer */
+  --synth: #54c3b3; /* pseudonymize output only */
+  --line: rgba(232, 230, 225, 0.1); /* hairline rules */
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  scroll-behavior: smooth;
+  /* anchor offset for the fixed-ish header rhythm */
+  scroll-padding-top: 5rem;
+}
+
+body {
+  background-color: var(--carbon);
+  color: var(--bone);
+  font-feature-settings: "ss01", "cv01";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* Selection echoes the detection accent */
+::selection {
+  background: var(--signal);
+  color: var(--carbon);
+}
+
+/* Visible, consistent keyboard focus — never removed, only styled */
+:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* Respect reduced motion globally: kill transitions/animations, keep content.
+   Individual components also branch on the usePrefersReducedMotion hook so the
+   *initial* state is correct (content present, not mid-animation). */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@layer utilities {
+  /* the left "ledger" rail index numbers */
+  .ledger {
+    font-variant-numeric: tabular-nums;
+  }
+  /* hairline grid texture used sparingly behind the pipeline */
+  .grid-faint {
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
