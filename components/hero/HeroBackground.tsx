@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { HeroFallback } from "./HeroFallback";
+import { HeroCanvasBoundary } from "./HeroCanvasBoundary";
 
 /*
   Decides whether to run the live 3D node-field or the static fallback, and
@@ -30,6 +31,10 @@ function canRun3D(): boolean {
     const c = document.createElement("canvas");
     const gl = c.getContext("webgl2") || c.getContext("webgl");
     if (!gl) return false;
+    // Release the probe's context immediately. Browsers cap concurrent WebGL
+    // contexts (~16); a leaked probe context consumes a slot and can make the
+    // real <Canvas> fail to initialise. Freeing it here removes that risk.
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
   } catch {
     return false;
   }
@@ -54,5 +59,11 @@ export function HeroBackground() {
     };
   }, []);
 
-  return use3D ? <NodeFieldCanvas /> : <HeroFallback />;
+  return use3D ? (
+    <HeroCanvasBoundary>
+      <NodeFieldCanvas />
+    </HeroCanvasBoundary>
+  ) : (
+    <HeroFallback />
+  );
 }

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { PerformanceMonitor } from "@react-three/drei";
 import * as THREE from "three";
+import { HeroFallback } from "./HeroFallback";
 
 /*
   Procedural node-field — the hero's "hint of 3D" signature.
@@ -231,6 +232,12 @@ export default function NodeFieldCanvas() {
   const inView = useRef(true);
   const [active, setActive] = useState(true);
   const [dpr, setDpr] = useState(1.5);
+  // Runtime WebGL context loss (GPU-process crash, driver reset) fires an event
+  // rather than throwing, so the error boundary can't see it — handle it here by
+  // swapping to the static fallback instead of leaving a frozen canvas.
+  const [contextLost, setContextLost] = useState(false);
+
+  if (contextLost) return <HeroFallback />;
 
   // Stop the render loop entirely when off-screen or tab-hidden.
   useEffect(() => {
@@ -260,6 +267,16 @@ export default function NodeFieldCanvas() {
         gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
         camera={{ position: [0, 0, 18], fov: 50 }}
         style={{ pointerEvents: "none" }}
+        onCreated={({ gl }) => {
+          gl.domElement.addEventListener(
+            "webglcontextlost",
+            (e) => {
+              e.preventDefault(); // let three release cleanly, then fall back
+              setContextLost(true);
+            },
+            { once: true },
+          );
+        }}
       >
         <PerformanceMonitor onDecline={() => setDpr(1)} />
         <Field />
