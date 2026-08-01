@@ -4,7 +4,6 @@ import { About } from "@/components/About";
 import { Capabilities } from "@/components/Capabilities";
 import { Work } from "@/components/Work";
 import { Timeline } from "@/components/Timeline";
-import { Contact } from "@/components/Contact";
 
 export default function Home() {
   return (
@@ -16,7 +15,6 @@ export default function Home() {
         <Capabilities />
         <Work />
         <Timeline />
-        <Contact />
       </main>
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-6 py-8 sm:px-8">
